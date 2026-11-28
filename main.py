@@ -1,10 +1,8 @@
-import streamlit as st
-
-from strings import STRINGS
+from src.ui import run_ui
 
 
 def main() -> None:
-    st.title(STRINGS.TITLE)
+    run_ui()
 
 
 if __name__ == "__main__":
