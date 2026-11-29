@@ -1,4 +1,5 @@
 import dataclasses
+import datetime
 from operator import attrgetter
 from typing import ClassVar
 
@@ -13,6 +14,9 @@ class Lantai:
 
     nth: int
     """Lantai ke-berapa? (n-th floor)"""
+
+    stair_delay: ClassVar[float] = 45
+    """Waktu tempuh antar-lantai (detik)"""
 
     _flow_in: float
     """Jumlah orang masuk (hidden field)"""
@@ -75,8 +79,8 @@ class Lift:
     capacity: int
     """Kapasitas lift (dalam hitungan pax)"""
 
-    delay: float
-    """Jeda antar-lantai"""
+    travel_delay: ClassVar[float] = 90
+    """Jeda antar-lantai (detik)"""
 
     floors: list[Lantai]
     """Lantai-lantai yang bisa diakses oleh lift"""
@@ -87,5 +91,6 @@ class Lift:
 
 @dataclasses.dataclass
 class Waktu:
+    time: datetime.time
     flow_in_mod: float
     flow_out_mod: float
