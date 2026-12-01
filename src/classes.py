@@ -28,6 +28,8 @@ class Lantai:
 
     @flow_in.setter
     def flow_in(self, value: float) -> None:
+        if value <0:
+            raise ValueError("Jumlah orang masuk harus positif!")
         self.__update_flow_trend()
         self._flow_in = value
 
@@ -41,16 +43,18 @@ class Lantai:
 
     @flow_out.setter
     def flow_out(self, value: float) -> None:
+        if value < 0:
+            raise ValueError("Jumlah orang keluar harus positif!")
         self.__update_flow_trend()
         self.flow_out = value
 
-    stair_up: Lantai | None
+    stair_up: Lantai | None = dataclasses.field(repr=False, compare=False)
     """Tangga naik mengarah ke lantai berapa?"""
 
-    stair_down: Lantai | None
+    stair_down: Lantai | None = dataclasses.field(repr=False, compare=False)
     """Tangga turun mengarah ke lantai berapa?"""
 
-    lifts: list[Lift]
+    lifts: list[Lift] = dataclasses.field(repr=False, compare=False)
     """Lift yang tersedia"""
 
     flow_trend: float = dataclasses.field(init=False)
@@ -62,6 +66,7 @@ class Lantai:
 
         if self.nth in self.__floors_already_added:
             raise ValueError("Lantai ini sudah ada!")
+        self.__floors_already_added.append(self.nth)
 
         self.__update_flow_trend()
 
@@ -82,7 +87,7 @@ class Lift:
     travel_delay: ClassVar[float] = 90
     """Jeda antar-lantai (detik)"""
 
-    floors: list[Lantai]
+    floors: list[Lantai] = dataclasses.field(repr=False, compare=False)
     """Lantai-lantai yang bisa diakses oleh lift"""
 
     def __post_init__(self) -> None:
