@@ -28,7 +28,7 @@ class Lantai:
 
     @flow_in.setter
     def flow_in(self, value: float) -> None:
-        self.__calculate_flow_trend()
+        self.__update_flow_trend()
         self._flow_in = value
 
     _flow_out: float
@@ -41,7 +41,7 @@ class Lantai:
 
     @flow_out.setter
     def flow_out(self, value: float) -> None:
-        self.__calculate_flow_trend()
+        self.__update_flow_trend()
         self.flow_out = value
 
     stair_up: Lantai | None
@@ -63,9 +63,9 @@ class Lantai:
         if self.nth in self.__floors_already_added:
             raise ValueError("Lantai ini sudah ada!")
 
-        self.__calculate_flow_trend()
+        self.__update_flow_trend()
 
-    def __calculate_flow_trend(self) -> None:
+    def __update_flow_trend(self) -> None:
         """Hitung tren pergerakan pax"""
         self.flow_trend = self.flow_in - self.flow_out
 
