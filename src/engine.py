@@ -44,3 +44,9 @@ class Engine:
         WAKTU_JALAN: float = 30
         # TODO: selesaikan ini
         # return WAKTU_JALAN + Lift.travel_delay
+
+    def hitung_sepadan_lift(self, lift: Lift, f: Lantai, t: Lantai) -> bool:
+        tempuh_lift = self.hitung_tempuh_lift(lift, f, t)
+        tempuh_tangga = self.hitung_tempuh_tangga(f, t)
+
+        return tempuh_lift < tempuh_tangga
