@@ -1,6 +1,6 @@
 import dataclasses
 
-from classes import Lantai, Lift, Waktu
+from .classes import Lantai, Lift, Waktu
 
 # Penalti kepadatan maksimal = 5 menit (300 detik) saat lift 100% penuh
 PENALTI_KEPADATAN_MAKS: float = 300
@@ -8,6 +8,25 @@ PENALTI_KEPADATAN_MAKS: float = 300
 # Batas kepadatan "semua lift penuh" dan jarak lantai yang masih masuk akal untuk tangga
 BATAS_PENUH: float = 85
 BATAS_LANTAI_TANGGA: int = 2
+
+@dataclasses.dataclass
+class Saran:
+    """Hasil keputusan yang siap ditampilkan di UI"""
+
+    jenis: str
+    """"sudah" | "lift" | "tangga" """
+
+    pesan: str
+    """Kalimat utama, contoh: "Aman naik lift" """
+
+    detail: str
+    """Kalimat penjelas berisi perbandingan waktu"""
+
+    waktu_lift: float
+    """Waktu lift (detik)"""
+
+    waktu_tangga: float
+    """Waktu tangga (detik)"""
 
 @dataclasses.dataclass
 class Engine:
@@ -39,9 +58,9 @@ class Engine:
             lift (Lift): Lift yang akan dinaiki
             f (Lantai): Lantai asal
             t (Lantai): Lantai tujuan
-
+            kepadatan (float): Kepadatan lift saat ini, 0-100 (%)
         Returns:
-            float: Waktu tempuh (dalam detik)
+            float: Waktu tempuh (detik)
         """
         kepadatan = max(0.0, min(100.0, kepadatan))
         return Lift.travel_delay + (kepadatan / 100) * PENALTI_KEPADATAN_MAKS
@@ -57,3 +76,33 @@ class Engine:
             return False
         return tempuh_lift < tempuh_tangga
         
+    def beri_saran(self, lift: Lift, f: Lantai, t: Lantai, kepadatan: float) -> Saran:
+        """Ubah hasil hitungan jadi kalimat saran untuk pengguna.
+
+        Returns:
+            Saran: jenis ("sudah"/"lift"/"tangga"), pesan utama, dan detail waktu
+        """
+        w_lift = self.hitung_tempuh_lift(lift, f, t, kepadatan)
+        w_tangga = self.hitung_tempuh_tangga(f, t)
+
+        if f.nth == t.nth:
+            return Saran("sudah", "Anda sudah berada di lantai tujuan", "Tidak perlu naik lift atau tangga.", w_lift, w_tangga)
+
+        arah = "naik" if t.nth > f.nth else "turun"
+        menit_lift, menit_tangga = w_lift / 60, w_tangga / 60
+
+        if self.hitung_sepadan_lift(lift, f, t, kepadatan):
+            return Saran(
+                "lift",
+                "Aman naik lift",
+                f"Lift ~{menit_lift:.1f} menit, lebih cepat dari tangga (~{menit_tangga:.1f} menit).",
+                w_lift,
+                w_tangga,
+            )
+        return Saran(
+            "tangga",
+            f"Sebaiknya kamu {arah} tangga",
+            f"Tangga ~{menit_tangga:.1f} menit, lift diperkirakan ~{menit_lift:.1f} menit ({kepadatan:.0f}% terisi).",
+            w_lift,
+            w_tangga,
+        )
