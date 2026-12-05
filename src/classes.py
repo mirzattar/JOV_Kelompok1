@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 import dataclasses
 import datetime
 from operator import attrgetter
@@ -9,8 +11,6 @@ class Lantai:
     """
     Class yang mendeskripsikan Lantai
     """
-
-    __floors_already_added: ClassVar[list[int]] = []
 
     nth: int
     """Lantai ke-berapa? (n-th floor)"""
@@ -30,8 +30,8 @@ class Lantai:
     def flow_in(self, value: float) -> None:
         if value <0:
             raise ValueError("Jumlah orang masuk harus positif!")
-        self.__update_flow_trend()
-        self._flow_in = value
+        self._flow_in = value  # simpan nilai baru dulu
+        self.__update_flow_trend()  # baru itung ulang tren
 
     _flow_out: float
     """Jumlah orang keluar"""
@@ -45,8 +45,8 @@ class Lantai:
     def flow_out(self, value: float) -> None:
         if value < 0:
             raise ValueError("Jumlah orang keluar harus positif!")
+        self._flow_out = value  # sebelumnya self.flow_out = value (manggil dirinya sendiri)
         self.__update_flow_trend()
-        self.flow_out = value
 
     stair_up: Lantai | None = dataclasses.field(repr=False, compare=False)
     """Tangga naik mengarah ke lantai berapa?"""
@@ -63,18 +63,24 @@ class Lantai:
     def __post_init__(self):
         if self.flow_in < 0 or self.flow_out < 0:
             raise ValueError("Jumlah orang masuk/keluar harus positif!")
-
-        if self.nth in self.__floors_already_added:
-            raise ValueError("Lantai ini sudah ada!")
-        self.__floors_already_added.append(self.nth)
-
+        
         self.__update_flow_trend()
 
     def __update_flow_trend(self) -> None:
         """Hitung tren pergerakan pax"""
         self.flow_trend = self.flow_in - self.flow_out
 
+def validasi_lantai_unik(daftar: list[Lantai]) -> None:
+    """Pastikan tidak ada dua lantai dengan nomor yang sama di satu daftar.
 
+    Pengganti daftar global `__floors_already_added`: pengecekan dilakukan
+    pada daftar yang sedang dibangun, jadi aman dijalankan ulang oleh Streamlit.
+    """
+    nomor = [lantai.nth for lantai in daftar]
+    kembar = sorted({n for n in nomor if nomor.count(n) > 1})
+    if kembar:
+        raise ValueError(f"Lantai ini sudah ada: {kembar}")
+    
 @dataclasses.dataclass
 class Lift:
     """
