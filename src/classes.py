@@ -57,13 +57,13 @@ class Lantai:
     lifts: list[Lift] = dataclasses.field(repr=False, compare=False)
     """Lift yang tersedia"""
 
-    flow_trend: float = dataclasses.field(init=False)
+    flow_trend: float
     """Tren naik/turun"""
 
     def __post_init__(self):
         if self.flow_in < 0 or self.flow_out < 0:
             raise ValueError("Jumlah orang masuk/keluar harus positif!")
-        
+
         self.__update_flow_trend()
 
     def __update_flow_trend(self) -> None:
@@ -80,7 +80,7 @@ def validasi_lantai_unik(daftar: list[Lantai]) -> None:
     kembar = sorted({n for n in nomor if nomor.count(n) > 1})
     if kembar:
         raise ValueError(f"Lantai ini sudah ada: {kembar}")
-    
+
 @dataclasses.dataclass
 class Lift:
     """
@@ -102,6 +102,7 @@ class Lift:
 
 @dataclasses.dataclass
 class Waktu:
-    time: datetime.time
-    flow_in_mod: float
-    flow_out_mod: float
+    start_time: datetime.time
+    end_time: datetime.time
+    flow_mod: float
+    desc: str
