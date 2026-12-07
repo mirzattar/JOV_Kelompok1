@@ -15,7 +15,7 @@ class Lantai:
     nth: int
     """Lantai ke-berapa? (n-th floor)"""
 
-    stair_delay: ClassVar[float] = 45
+    stair_delay: ClassVar[float] = 30
     """Waktu tempuh antar-lantai (detik)"""
 
     _flow_in: float
@@ -60,6 +60,21 @@ class Lantai:
     flow_trend: float
     """Tren naik/turun"""
 
+    name: str = ""
+    """Nama lantai"""
+
+    rooms: list[str] = dataclasses.field(default_factory=list)
+    """Ruangan yang tersedia di lantai"""
+
+    characteristics: str = ""
+    """Karakteristik keramaian lantai"""
+
+    crowd_weight: float = 1.0
+    """Bobot keramaian dasar"""
+
+    emergency_stairs_easy: bool = False
+    """Apakah tangga darurat mudah diakses"""
+
     def __post_init__(self):
         if self.flow_in < 0 or self.flow_out < 0:
             raise ValueError("Jumlah orang masuk/keluar harus positif!")
@@ -90,11 +105,20 @@ class Lift:
     capacity: int
     """Kapasitas lift (dalam hitungan pax)"""
 
-    travel_delay: ClassVar[float] = 90
-    """Jeda antar-lantai (detik)"""
+    travel_delay: ClassVar[float] = 60
+    """Waktu tunggu dasar saat faktor jadwal bernilai 1.0 (detik)"""
 
     floors: list[Lantai] = dataclasses.field(repr=False, compare=False)
     """Lantai-lantai yang bisa diakses oleh lift"""
+
+    name: str = ""
+    """Nama lift"""
+
+    location: str = ""
+    """Lokasi lift"""
+
+    speed_per_floor: float = 0.0
+    """Kecepatan lift dalam detik per lantai"""
 
     def __post_init__(self) -> None:
         self.floors.sort(key=attrgetter("nth"))

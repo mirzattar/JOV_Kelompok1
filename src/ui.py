@@ -3,7 +3,8 @@ from typing import Literal
 
 import streamlit as st
 
-from .data import DATA_LANTAI, JADWAL, LIFT_INFO
+from .data import DATA_LANTAI, JADWAL, LIFTS
+from .engine import Engine
 from .strings import STRINGS as S
 
 
@@ -27,19 +28,50 @@ def run_ui() -> None:
     st.title(S.TITLE)
     st.text(S.DESCRIPTION)
 
-    if 'selected_jadwal' not in st.session_state:
-        st.session_state.selected_jadwal = JADWAL.MASUK_KELAS.value.start_time
-
-    def jadwal_state() -> None:
-        st.session_state.selected_jadwal = SELECTBOX_JADWAL
-
-    SELECTBOX_JADWAL = st.selectbox(S.SELECTBOX_JADWAL, [x.value.start_time for x in JADWAL], on_change=jadwal_state)
+    waktu = st.selectbox(
+        S.SELECTBOX_JADWAL,
+        JADWAL,
+        format_func=lambda item: f"{item.start_time:%H:%M} - {item.desc}",
+    )
 
     col1, col2 = st.columns(2)
 
     with col1:
-        st.radio(S.RADIO_LIFT, [f"{x} - {LIFT_INFO[x]['lokasi']}" for x in LIFT_INFO])
+        lift = st.radio(
+            S.RADIO_LIFT,
+            LIFTS,
+            format_func=lambda item: f"{item.name} - {item.location}",
+        )
 
     with col2:
-        lantai_asal = st.selectbox(S.SELECTBOX_LANTAI_FROM, [x for x in DATA_LANTAI], key=0)
-        lantai_tujuan = st.selectbox(S.SELECTBOX_LANTAI_TO, [x for x in DATA_LANTAI], key=1)
+        lantai_asal = st.selectbox(
+            S.SELECTBOX_LANTAI_FROM,
+            DATA_LANTAI,
+            format_func=lambda item: item.name,
+        )
+        lantai_tujuan = st.selectbox(
+            S.SELECTBOX_LANTAI_TO,
+            DATA_LANTAI,
+            format_func=lambda item: item.name,
+        )
+
+    st.divider()
+
+    engine = Engine(waktu=waktu, lantai=DATA_LANTAI, lifts=LIFTS)
+
+    saran = engine.beri_saran(
+        lift=lift,
+        f=lantai_asal,
+        t=lantai_tujuan,
+    )
+    color = "gray"
+    if saran.jenis == "lift":
+        color = "green"
+    if saran.jenis == "tangga":
+        color = "yellow"
+    if saran.jenis == "lift_tidak_tersedia":
+        color = "red"
+
+    st.badge(saran.pesan, color=color)
+    # st.write()
+    st.caption(saran.detail)
