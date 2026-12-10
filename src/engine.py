@@ -3,6 +3,7 @@ from typing import Literal
 
 from .classes import Lantai, Lift, Waktu
 
+
 @dataclasses.dataclass
 class Saran:
     """Hasil keputusan yang siap ditampilkan di UI"""
